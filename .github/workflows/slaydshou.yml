@@ -1,0 +1,27 @@
+name: slaydshou
+on:
+  workflow_dispatch:
+    inputs:
+      tag: {description: "Тег релиза с пакетом (paket.tar: plan.json, tekst.mp3, tekst.srt, lib/…)", required: true, type: string}
+jobs:
+  slaydshou:
+    runs-on: ubuntu-latest
+    timeout-minutes: 90
+    steps:
+      - uses: actions/checkout@v4
+      - name: Инструменты и пакет
+        env: {GH_TOKEN: "${{ github.token }}"}
+        run: |
+          sudo apt-get update -qq && sudo apt-get install -y -qq ffmpeg fontconfig >/dev/null
+          pip install --quiet pillow numpy
+          mkdir -p work && gh release download "${{ inputs.tag }}" -p 'paket.tar*' -D work -R "$GITHUB_REPOSITORY"
+          cd work && cat paket.tar* | tar xf - && rm -f paket.tar* && ls && find lib -type f | wc -l
+      - name: Рендер
+        run: python3 kod/slaydshou.py work && ls -la work/itog.mp4
+      - uses: actions/upload-artifact@v4
+        with:
+          name: itog
+          path: |
+            work/itog.mp4
+            work/list.jpg
+          retention-days: 7
