@@ -71,8 +71,8 @@ def main():
     telo = os.path.join(work, "telo.mp4"); run(["ffmpeg", "-y", "-f", "concat", "-safe", "0", "-i", lst, "-c", "copy", telo])
     total = plan[-1]["t1"]; srt = os.path.join(work, "tekst.srt"); mp3 = os.path.join(work, "tekst.mp3")
     style = "FontName=Arimo,FontSize=13,Bold=1,Outline=2,Shadow=1,MarginV=30,PrimaryColour=&H00FFFFFF&,OutlineColour=&H00000000&"
-    fc = ("[2:a]volume=0.09[m];[1:a]apad[g];[g][m]amix=inputs=2:duration=first:dropout_transition=0,volume=1.6[a];"
-          "[0:v]subtitles='%s':fontsdir='%s':force_style='%s'[vs];[3:v]scale=190:-1[lg];[vs][lg]overlay=W-w-30:H-h-25[v]" % (srt, os.path.join(ROOT, "fonts"), style))
+    fc = ("[2:a]volume=0.054[m];[1:a]apad,volume=1.1[g];[g][m]amix=inputs=2:duration=first:dropout_transition=0,volume=1.6[a];"   # его слово 25.12: музыка 60%, голос 110% от v3
+          "[0:v]subtitles='%s':fontsdir='%s':force_style='%s'[vs];[3:v]scale=230:-1[lg];[vs][lg]overlay=W-w-24:H-h-20[v]" % (srt, os.path.join(ROOT, "fonts"), style))
     run(["ffmpeg", "-y", "-i", telo, "-i", mp3, "-stream_loop", "-1", "-i", MUZ, "-i", os.path.join(ROOT, "media", "logo_ugol.png"), "-filter_complex", fc, "-map", "[v]", "-map", "[a]",
          "-t", "%.3f" % total, "-c:v", "libx264", "-preset", "veryfast", "-crf", "19", "-pix_fmt", "yuv420p", "-c:a", "aac", "-b:a", "192k",
          "-movflags", "+faststart", os.path.join(work, "itog.mp4")])
