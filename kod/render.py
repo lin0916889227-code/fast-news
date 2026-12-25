@@ -43,7 +43,7 @@ def main():
     os.makedirs(os.path.join(work, "klipy"), exist_ok=True)
     with ThreadPoolExecutor(3) as ex: files = list(ex.map(lambda s: scena(s, work), sceny))
     lst = os.path.join(work, "spisok.txt")
-    open(lst, "w").write("".join("file '%s'\n" % f for f in files))
+    open(lst, "w").write("".join("file '%s'\n" % os.path.abspath(f) for f in files))
     telo = os.path.join(work, "telo.mp4")
     run(["ffmpeg", "-y", "-f", "concat", "-safe", "0", "-i", lst, "-c", "copy", telo])
     total = sceny[-1]["t1"]
