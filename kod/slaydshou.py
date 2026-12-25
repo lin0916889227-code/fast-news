@@ -65,7 +65,7 @@ def scena(s, work):
 def main():
     work = sys.argv[1]; plan = json.load(open(os.path.join(work, "plan.json"), encoding="utf-8"))
     for d in ("klipy", "kart"): os.makedirs(os.path.join(work, d), exist_ok=True)
-    with ThreadPoolExecutor(3) as ex: files = list(ex.map(lambda s: scena(s, work), plan))
+    with ThreadPoolExecutor(4) as ex: files = list(ex.map(lambda s: scena(s, work), plan))
     lst = os.path.join(work, "spisok_klipov.txt")
     open(lst, "w").write("".join("file '%s'\n" % os.path.abspath(f) for f in files))
     telo = os.path.join(work, "telo.mp4"); run(["ffmpeg", "-y", "-f", "concat", "-safe", "0", "-i", lst, "-c", "copy", telo])

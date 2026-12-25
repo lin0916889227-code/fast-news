@@ -67,17 +67,31 @@ def probe(path):
         return 0, 0, 0.0
 
 
+INDEX = os.path.join(LIB, ".fast_index.json")
+try: _idx = json.load(open(INDEX, encoding="utf-8"))
+except Exception: _idx = {}
+
+
 def vid_info(rel):
-    from PIL import Image
-    p = os.path.join(LIB, rel); e = os.path.splitext(rel)[1].lower()
+    """Вид файла. Картинки — размер из заголовка (быстро), видео — длительность ffprobe (с кэшем в медиатеке)."""
+    p = os.path.join(LIB, rel); st = os.stat(p); key = "%s|%d|%d" % (rel, st.st_size, int(st.st_mtime))
+    if key in _idx: return _idx[key]
+    e = os.path.splitext(rel)[1].lower()
     if e in EXT_V:
-        w, h, d = probe(p); return {"kind": "video", "w": w, "h": h, "dur": d}
-    try:
-        im = Image.open(p); w, h = im.size; alpha = im.mode in ("RGBA", "LA", "P")
-    except Exception:
-        return None
-    kind = "foto_fit" if alpha or w < h * 1.25 or w < 1000 else "foto"
-    return {"kind": kind, "w": w, "h": h, "dur": 0}
+        w, h, d = probe(p); inf = {"kind": "video", "w": w, "h": h, "dur": d}
+    else:
+        try:
+            from PIL import Image
+            im = Image.open(p); w, h = im.size; alpha = im.mode in ("RGBA", "LA", "P")
+        except Exception:
+            return None
+        inf = {"kind": "foto_fit" if alpha or w < h * 1.25 or w < 1000 else "foto", "w": w, "h": h, "dur": 0}
+    _idx[key] = inf; return inf
+
+
+def save_index():
+    try: json.dump(_idx, open(INDEX, "w", encoding="utf-8"), ensure_ascii=False)
+    except Exception: pass
 
 
 def main():
@@ -107,12 +121,11 @@ def main():
         cands = [f for f in cands if use.get(f, 0) < 2 and f not in last_files[-10:]] or [f for f in cands if use.get(f, 0) < 3]
         if not cands: cands = files(NEWS)
         def score(f):
-            if f not in info: info[f] = vid_info(f)
-            inf = info[f] or {"kind": "foto"}
-            kind_pref = 0 if (inf["kind"] == "video") != (prev_kind == "video") else 1   # чередуем видео и фото
+            is_video = f.lower().endswith(EXT_V)
+            kind_pref = 0 if is_video != (prev_kind == "video") else 1   # чередуем видео и фото
             svezh = 0 if (time.time() - os.path.getmtime(os.path.join(LIB, f))) < 3 * 86400 else 1
             return (use.get(f, 0), svezh, kind_pref, cands.index(f))
-        f = min(cands, key=score); inf = info.get(f) or {"kind": "foto", "dur": 0}
+        f = min(cands, key=score); inf = vid_info(f) or {"kind": "foto", "dur": 0}
         use[f] = use.get(f, 0) + 1; last_files.append(f)
         sc.update(media=f, kind=inf["kind"])
         if inf["kind"] == "video":
@@ -133,7 +146,7 @@ def main():
     sceny.append({"t0": round(konec, 3), "t1": round(konec + 2.5, 3), "fraza": "", "kind": "final", "overlay": "final", "tekst": ""})
     for i, s in enumerate(sceny): s["i"] = i
     os.makedirs(out, exist_ok=True)
-    json.dump(sceny, open(os.path.join(out, "plan.json"), "w", encoding="utf-8"), ensure_ascii=False, indent=1)
+    json.dump(sceny, open(os.path.join(out, "plan.json"), "w", encoding="utf-8"), ensure_ascii=False, indent=1); save_index()
     fl = sorted({s["media"] for s in sceny if s.get("media")})
     open(os.path.join(out, "spisok.txt"), "w", encoding="utf-8").write("\n".join(fl) + "\n")
     total = sum(os.path.getsize(os.path.join(LIB, f)) for f in fl)

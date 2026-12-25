@@ -1,0 +1,20 @@
+name: ozvuchka
+on:
+  workflow_dispatch:
+    inputs:
+      tekst:   {description: "Текст ролика целиком", required: true, type: string}
+      shablon: {description: "Голос (шаблон VoiceGen)", required: true, default: "ПЕРЕВОД с ДИПЛОМАТИЧЕСКОГО", type: string}
+jobs:
+  ozvuchka:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - name: Озвучка
+        env:
+          VOICEGEN_API_KEY: ${{ secrets.VOICEGEN_API_KEY }}
+          VOICEGEN_API_URL: ${{ secrets.VOICEGEN_API_URL }}
+          TEKST: ${{ inputs.tekst }}
+        run: mkdir -p work && printf '%s' "$TEKST" > work/tekst.txt && python3 kod/ozvuchka_job.py work/tekst.txt "${{ inputs.shablon }}" work
+      - uses: actions/upload-artifact@v4
+        with: {name: ozvuchka, path: "work/tekst.mp3\nwork/tekst.srt", retention-days: 7}
