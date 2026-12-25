@@ -40,19 +40,19 @@ def scena(s, work):
         z = "1.0+0.12*in/%d" % n
         pan = ["iw/2-(iw/zoom/2)", "ih/2-(ih/zoom/2)"] if s["i"] % 2 else ["(iw-iw/zoom)*in/%d" % n, "ih/2-(ih/zoom/2)"]
         vf = "[0:v]scale=2400:1350:force_original_aspect_ratio=increase,crop=2400:1350,zoompan=z='%s':x='%s':y='%s':d=1:s=1920x1080:fps=30[bg];%s" % (z, pan[0], pan[1], ovl)
-        cmd = ["ffmpeg", "-y", "-loop", "1", "-framerate", "30", "-t", "%.3f" % dur, "-i", src] + (["-i", cp] if cp else []) + ["-filter_complex", vf, "-t", "%.3f" % dur] + ENC + [out]
+        cmd = ["ffmpeg", "-y", "-loop", "1", "-framerate", "30", "-t", "%.3f" % dur, "-i", src] + (["-loop", "1", "-framerate", "30", "-t", "%.3f" % dur, "-i", cp] if cp else []) + ["-filter_complex", vf, "-t", "%.3f" % dur] + ENC + [out]
     elif kind == "foto_fit":
         off = (s["i"] * 7.31) % max(1.0, FON_DUR - dur - 1)
         vf = ("[0:v]scale=1920:1080,fps=30[f];[1:v]format=rgba,scale=-2:1000:flags=lanczos[p];"
               "[f][p]overlay=x='(W-w)/2+25*sin(t/2)':y='(H-h)/2':format=auto[bg];%s" % ovl.replace("[1:v]", "[2:v]"))
-        cmd = ["ffmpeg", "-y", "-ss", "%.2f" % off, "-t", "%.3f" % dur, "-i", FON, "-loop", "1", "-framerate", "30", "-t", "%.3f" % dur, "-i", src] + (["-i", cp] if cp else []) + ["-filter_complex", vf, "-t", "%.3f" % dur] + ENC + [out]
+        cmd = ["ffmpeg", "-y", "-ss", "%.2f" % off, "-t", "%.3f" % dur, "-i", FON, "-loop", "1", "-framerate", "30", "-t", "%.3f" % dur, "-i", src] + (["-loop", "1", "-framerate", "30", "-t", "%.3f" % dur, "-i", cp] if cp else []) + ["-filter_complex", vf, "-t", "%.3f" % dur] + ENC + [out]
     elif kind == "video":
         vf = "[0:v]scale=1920:1080:force_original_aspect_ratio=increase,crop=1920:1080,fps=30,setsar=1[bg];%s" % ovl
-        cmd = ["ffmpeg", "-y", "-ss", "%.2f" % s.get("offset", 0.0), "-t", "%.3f" % dur, "-i", src] + (["-i", cp] if cp else []) + ["-filter_complex", vf, "-t", "%.3f" % dur] + ENC + [out]
+        cmd = ["ffmpeg", "-y", "-ss", "%.2f" % s.get("offset", 0.0), "-t", "%.3f" % dur, "-i", src] + (["-loop", "1", "-framerate", "30", "-t", "%.3f" % dur, "-i", cp] if cp else []) + ["-filter_complex", vf, "-t", "%.3f" % dur] + ENC + [out]
     else:   # karta / final — карточка на подложке
         off = (s["i"] * 7.31) % max(1.0, FON_DUR - dur - 1)
         vf = "[0:v]scale=1920:1080,fps=30[bg];" + ovl
-        cmd = ["ffmpeg", "-y", "-ss", "%.2f" % off, "-t", "%.3f" % dur, "-i", FON, "-i", cp, "-filter_complex", vf, "-t", "%.3f" % dur] + ENC + [out]
+        cmd = ["ffmpeg", "-y", "-ss", "%.2f" % off, "-t", "%.3f" % dur, "-i", FON, "-loop", "1", "-framerate", "30", "-t", "%.3f" % dur, "-i", cp, "-filter_complex", vf, "-t", "%.3f" % dur] + ENC + [out]
     try:
         run(cmd)
     except SystemExit as e:   # битый файл медиатеки — не валим прогон, подставляем подложку

@@ -26,15 +26,15 @@ def scena(s, work):
         src = os.path.join(ROOT, s["media"]); z = "1.0+0.10*in/%d" % n
         pan = ["iw/2-(iw/zoom/2)", "ih/2-(ih/zoom/2)"] if s.get("var", 1) % 2 else ["(iw-iw/zoom)*in/%d" % n, "ih/2-(ih/zoom/2)"]
         vf = "[0:v]scale=2400:1350:force_original_aspect_ratio=increase,crop=2400:1350,zoompan=z='%s':x='%s':y='%s':d=1:s=1920x1080:fps=30[bg];[1:v]%s" % (z, pan[0], pan[1], OVL.replace("[c]", "", 1))
-        cmd = ["ffmpeg", "-y", "-loop", "1", "-framerate", "30", "-t", "%.3f" % dur, "-i", src, "-i", card, "-filter_complex", vf.replace("[1:v]format", "[1:v]format"), "-t", "%.3f" % dur] + ENC + [out]
+        cmd = ["ffmpeg", "-y", "-loop", "1", "-framerate", "30", "-t", "%.3f" % dur, "-i", src, "-loop", "1", "-framerate", "30", "-t", "%.3f" % dur, "-i", card, "-filter_complex", vf.replace("[1:v]format", "[1:v]format"), "-t", "%.3f" % dur] + ENC + [out]
     elif s["tip"] == "klip":
         src = os.path.join(ROOT, s["media"])
         vf = "[0:v]scale=1920:1080:force_original_aspect_ratio=increase,crop=1920:1080,fps=30[bg];[1:v]" + OVL.replace("[c]", "", 1)
-        cmd = ["ffmpeg", "-y", "-ss", "1.0", "-t", "%.3f" % dur, "-i", src, "-i", card, "-filter_complex", vf, "-t", "%.3f" % dur] + ENC + [out]
+        cmd = ["ffmpeg", "-y", "-ss", "1.0", "-t", "%.3f" % dur, "-i", src, "-loop", "1", "-framerate", "30", "-t", "%.3f" % dur, "-i", card, "-filter_complex", vf, "-t", "%.3f" % dur] + ENC + [out]
     else:
         off = (s["i"] * 7.31) % max(1.0, FON_DUR - dur - 1)
         vf = "[0:v]scale=1920:1080,fps=30[bg];[1:v]" + OVL.replace("[c]", "", 1)
-        cmd = ["ffmpeg", "-y", "-ss", "%.2f" % off, "-t", "%.3f" % dur, "-i", FON, "-i", card, "-filter_complex", vf, "-t", "%.3f" % dur] + ENC + [out]
+        cmd = ["ffmpeg", "-y", "-ss", "%.2f" % off, "-t", "%.3f" % dur, "-i", FON, "-loop", "1", "-framerate", "30", "-t", "%.3f" % dur, "-i", card, "-filter_complex", vf, "-t", "%.3f" % dur] + ENC + [out]
     run(cmd); return out
 
 
