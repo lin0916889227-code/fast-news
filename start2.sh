@@ -3,10 +3,10 @@
 #   bash start2.sh "<папка темы на D:>"      # в папке: <имя>.txt + <имя>.mp3 + <имя>.srt (озвучка уже есть)
 set -euo pipefail
 export GH_CONFIG_DIR="$HOME/.config/gh-lin"; REPO=lin0916889227-code/fast-news; LIB="${MEDIA_LIBRARY_DIR:-/mnt/i/media-library}"
-K="$(cd "$(dirname "$0")" && pwd)/kod"; PAPKA="$1"; SRT=$(find "$PAPKA" -maxdepth 1 -name '*.srt' | head -1); IMYA=$(basename "${SRT%.srt}")
+K="$(cd "$(dirname "$0")" && pwd)/kod"; PAPKA="$1"; SRT=$(find "$PAPKA/озвучка" "$PAPKA" -maxdepth 1 -name '*.srt' 2>/dev/null | head -1); IMYA=$(basename "${SRT%.srt}"); OZV=$(dirname "$SRT")
 TAG="t$(date +%m%d-%H%M)"; PL="$PAPKA/_plan"
 python3 "$K/podbor.py" "$PAPKA" "$PL"
-cp "$PAPKA/$IMYA.mp3" "$PL/tekst.mp3"; cp "$SRT" "$PL/tekst.srt"
+cp "$OZV/$IMYA.mp3" "$PL/tekst.mp3"; cp "$SRT" "$PL/tekst.srt"
 ( cd "$PL" && tar cf paket.tar plan.json tekst.mp3 tekst.srt && tar rf paket.tar -C "$LIB" --transform 's|^|lib/|' -T spisok.txt && split -b 1900m -d paket.tar paket.tar. && rm paket.tar )
 gh release create "$TAG" -R $REPO --notes "$IMYA" "$PL"/paket.tar.* >/dev/null && rm -f "$PL"/paket.tar.*
 gh workflow run slaydshou.yml -R $REPO -f tag="$TAG"; sleep 12

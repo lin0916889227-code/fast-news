@@ -81,7 +81,7 @@ def vid_info(rel):
 
 def main():
     tema, out = sys.argv[1], sys.argv[2]
-    srt_path = next(os.path.join(tema, f) for f in os.listdir(tema) if f.endswith(".srt"))
+    srt_path = next(os.path.join(d, f) for d in (os.path.join(tema, "озвучка"), tema) if os.path.isdir(d) for f in sorted(os.listdir(d)) if f.endswith(".srt"))
     cues = srt(srt_path)
     # слить короткие фразы (<1.3 с) со следующей
     m = []

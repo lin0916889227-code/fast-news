@@ -20,5 +20,5 @@ echo "прогон $RUN запущен $(date +%H:%M); жду…"
 gh run watch "$RUN" -R $REPO --exit-status --interval 30 >/dev/null || { echo "прогон $RUN упал: https://github.com/$REPO/actions/runs/$RUN"; exit 2; }
 TMP=$(mktemp -d); gh run download "$RUN" -R $REPO -n itog -D "$TMP"
 mv "$TMP/itog.mp4" "$PAPKA/$IMYA.mp4"; mv "$TMP/list.jpg" "$PAPKA/$IMYA-лист.jpg"
-mv "$TMP/tekst.mp3" "$PAPKA/$IMYA.mp3"; mv "$TMP/tekst.srt" "$PAPKA/$IMYA.srt"; rm -rf "$TMP"
+mkdir -p "$PAPKA/озвучка"; mv "$TMP/tekst.mp3" "$PAPKA/озвучка/$IMYA.mp3"; mv "$TMP/tekst.srt" "$PAPKA/озвучка/$IMYA.srt"; rm -rf "$TMP"
 echo "ГОТОВО: $PAPKA/$IMYA.mp4 ($(date +%H:%M))"
