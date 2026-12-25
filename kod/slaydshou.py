@@ -13,6 +13,12 @@ import kartochki as K
 from render import run, ENC, OVL, FON, FON_DUR, MUZ, ROOT
 
 W, H = 1920, 1080
+KANAL = os.environ.get("KANAL", "")
+
+
+def kanal_file(name, default):
+    p = os.path.join(ROOT, "media", "kanaly", KANAL, name)
+    return p if KANAL and os.path.exists(p) else default
 
 
 def shtamp(s, im, d):
@@ -73,7 +79,7 @@ def main():
     style = "FontName=Arimo,FontSize=13,Bold=1,Outline=2,Shadow=1,MarginV=30,PrimaryColour=&H00FFFFFF&,OutlineColour=&H00000000&"
     fc = ("[2:a]volume=0.054[m];[1:a]apad,volume=1.1[g];[g][m]amix=inputs=2:duration=first:dropout_transition=0,volume=1.6[a];"   # его слово 25.12: музыка 60%, голос 110% от v3
           "[0:v]subtitles='%s':fontsdir='%s':force_style='%s'[vs];[3:v]scale=230:-1[lg];[vs][lg]overlay=W-w-24:H-h-20[v]" % (srt, os.path.join(ROOT, "fonts"), style))
-    run(["ffmpeg", "-y", "-i", telo, "-i", mp3, "-stream_loop", "-1", "-i", MUZ, "-i", os.path.join(ROOT, "media", "logo_ugol.png"), "-filter_complex", fc, "-map", "[v]", "-map", "[a]",
+    run(["ffmpeg", "-y", "-i", telo, "-i", mp3, "-stream_loop", "-1", "-i", kanal_file("muzyka.mp3", MUZ), "-i", kanal_file("logo.png", os.path.join(ROOT, "media", "logo_ugol.png")), "-filter_complex", fc, "-map", "[v]", "-map", "[a]",
          "-t", "%.3f" % total, "-c:v", "libx264", "-preset", "veryfast", "-crf", "19", "-pix_fmt", "yuv420p", "-c:a", "aac", "-b:a", "192k",
          "-movflags", "+faststart", os.path.join(work, "itog.mp4")])
     for k, sec in enumerate((20, 150, 400)):   # кадры из ГОТОВОГО файла — проверить субтитр и логотип глазами

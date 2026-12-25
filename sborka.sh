@@ -4,7 +4,10 @@
 # В папке ровно один .txt. Итог: <имя>.mp4 + <имя>-лист.jpg; озвучка в подпапке «озвучка». Любая ошибка печатает «УПАЛ: <шаг>».
 set -euo pipefail
 export GH_CONFIG_DIR="$HOME/.config/gh-lin"; REPO=lin0916889227-code/fast-news; LIB="${MEDIA_LIBRARY_DIR:-/mnt/i/media-library}"
-K="$(cd "$(dirname "$0")" && pwd)/kod"; PAPKA="$1"; SHABLON="${2:-ПЕРЕВОД с ДИПЛОМАТИЧЕСКОГО}"; SHAG="старт"
+K="$(cd "$(dirname "$0")" && pwd)/kod"; PAPKA="$1"; SHAG="старт"
+KANAL=$(python3 -c 'import sys,re; m=re.search(r"/НОВОСТИ/([^/]+)/", sys.argv[1]); print(m.group(1) if m else "")' "$PAPKA/")
+GOLOS=$(python3 -c 'import json,sys; print(json.load(open(sys.argv[1],encoding="utf-8")).get(sys.argv[2],{}).get("golos",""))' "$K/../kanaly.json" "$KANAL")
+SHABLON="${2:-${GOLOS:-ПЕРЕВОД с ДИПЛОМАТИЧЕСКОГО}}"; echo "канал: ${KANAL:-?}, голос: $SHABLON"
 trap 'echo "[$(date +%H:%M)] УПАЛ: $SHAG"' ERR
 T0=$(date +%s); t() { echo "[$(date +%H:%M)] $1 ($(( ($(date +%s)-T0)/60 )) мин)"; }
 TXT=$(find "$PAPKA" -maxdepth 1 -name '*.txt' | head -1); [ -n "$TXT" ] || { echo "УПАЛ: в папке нет .txt"; exit 1; }
@@ -28,7 +31,7 @@ SHAG="подбор из медиатеки"; python3 "$K/podbor.py" "$PAPKA" "$P
 SHAG="пакет"; cp "$OZV/$IMYA.mp3" "$PL/tekst.mp3"; cp "$OZV/$IMYA.srt" "$PL/tekst.srt"
 ( cd "$PL" && rm -f paket.tar* && tar cf paket.tar plan.json tekst.mp3 tekst.srt && tar rf paket.tar -C "$LIB" --transform 's|^|lib/|' -T spisok.txt && split -b 1900m -d paket.tar paket.tar. && rm paket.tar )
 SHAG="выгрузка"; TAG="t$(date +%m%d-%H%M%S)"; gh release create "$TAG" -R $REPO --notes "$IMYA" "$PL"/paket.tar.* >/dev/null; rm -f "$PL"/paket.tar.*; t "пакет выгружен ($TAG)"
-SHAG="рендер"; gh workflow run slaydshou.yml -R $REPO -f tag="$TAG"; RUN=$(posledniy slaydshou.yml); echo "прогон https://github.com/$REPO/actions/runs/$RUN"; zhdat "$RUN"
+SHAG="рендер"; gh workflow run slaydshou.yml -R $REPO -f tag="$TAG" -f kanal="$KANAL"; RUN=$(posledniy slaydshou.yml); echo "прогон https://github.com/$REPO/actions/runs/$RUN"; zhdat "$RUN"
 SHAG="скачивание"; TMP="$PL/_itog"; rm -rf "$TMP"; gh run download "$RUN" -R $REPO -n itog -D "$TMP"
 mv -f "$TMP/itog.mp4" "$PAPKA/$IMYA.mp4"; mv -f "$TMP/list.jpg" "$PAPKA/$IMYA-лист.jpg"; mkdir -p "$PAPKA/проверка"; mv -f "$TMP"/kadr*.jpg "$PAPKA/проверка/" 2>/dev/null || true; rm -rf "$PL"
 gh release delete "$TAG" -R $REPO -y --cleanup-tag >/dev/null 2>&1 || true
