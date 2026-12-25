@@ -5,6 +5,7 @@ set -euo pipefail
 export GH_CONFIG_DIR="$HOME/.config/gh-lin"; REPO=lin0916889227-code/fast-news; LIB="${MEDIA_LIBRARY_DIR:-/mnt/i/media-library}"
 K="$(cd "$(dirname "$0")" && pwd)/kod"; PAPKA="$1"; SRT=$(find "$PAPKA/озвучка" "$PAPKA" -maxdepth 1 -name '*.srt' 2>/dev/null | head -1); IMYA=$(basename "${SRT%.srt}"); OZV=$(dirname "$SRT")
 TAG="t$(date +%m%d-%H%M)"; PL="$PAPKA/_plan"
+python3 "$K/segodnya.py"
 python3 "$K/podbor.py" "$PAPKA" "$PL"
 cp "$OZV/$IMYA.mp3" "$PL/tekst.mp3"; cp "$SRT" "$PL/tekst.srt"
 ( cd "$PL" && tar cf paket.tar plan.json tekst.mp3 tekst.srt && tar rf paket.tar -C "$LIB" --transform 's|^|lib/|' -T spisok.txt && split -b 1900m -d paket.tar paket.tar. && rm paket.tar )

@@ -4,13 +4,14 @@
 SRT озвучки + медиатека на I: → plan.json (сцена → файл, вид, смещение, наложение) + список файлов в пакет.
     python3 podbor.py <папка темы с .srt> <куда положить plan.json и spisok.txt>
 """
-import json, os, re, subprocess, sys
+import json, os, re, subprocess, sys, time
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from sceny import srt, nayti_chislo, PERSONY, GEO_RU, PINY
 
 LIB = os.environ.get("MEDIA_LIBRARY_DIR") or "/mnt/i/media-library"
 NEWS = "ПОЛИТИКА/NEWs"
 TEGI = [
+ (["груз", "тбилиси", "кобахидзе"], ["ПОЛИТИКА/ГРУЗИЯ"]),
  (["зеленск"], ["ПОЛИТИКА/ЗЕЛЕНСКИЙ", "БАЗА/ПЕРСОНЫ/ЗЕЛЕНСКИЙ"]),
  (["трамп"], ["ПОЛИТИКА/TRAMP", "БАЗА/ПЕРСОНЫ/ТРАМП", "БАЗА/ТЕМЫ/ТРАМП-МИР-БЛИЗКО-3110_ТРАМП-ВЫСТУПАЕТ-БЕЛОМ"]),
  (["уиткофф", "кушнер"], ["ПОЛИТИКА/ВИТКОФФ-КУШНЕР", "БАЗА/ПЕРСОНЫ/УИТКОФФ", "БАЗА/ПЕРСОНЫ/КУШНЕР"]),
@@ -96,7 +97,7 @@ def main():
         for stems, fl in TEGI:
             if any(s in low for s in stems): folders = fl; break
         sc = {"t0": round(t0, 3), "t1": round(t1, 3), "fraza": text, "overlay": None}
-        if any(s in low for s in GRUZIYA) and karta_n < 2 and not folders:
+        if any(s in low for s in GRUZIYA) and karta_n < 2 and not folders and not files("ПОЛИТИКА/ГРУЗИЯ"):
             karta_n += 1
             sc.update(kind="karta", strana="Georgia", nazvanie="Грузия", pin=PINY["тбилиси"] if "тбилиси" in low else None, tekst=" ".join(text.split()[:12]))
             sceny.append(sc); prev_kind = "karta"; continue
@@ -109,7 +110,8 @@ def main():
             if f not in info: info[f] = vid_info(f)
             inf = info[f] or {"kind": "foto"}
             kind_pref = 0 if (inf["kind"] == "video") != (prev_kind == "video") else 1   # чередуем видео и фото
-            return (use.get(f, 0), kind_pref, cands.index(f))
+            svezh = 0 if (time.time() - os.path.getmtime(os.path.join(LIB, f))) < 3 * 86400 else 1
+            return (use.get(f, 0), svezh, kind_pref, cands.index(f))
         f = min(cands, key=score); inf = info.get(f) or {"kind": "foto", "dur": 0}
         use[f] = use.get(f, 0) + 1; last_files.append(f)
         sc.update(media=f, kind=inf["kind"])
@@ -122,7 +124,7 @@ def main():
         if ch: sc.update(overlay="chislo", chislo=ch[0], podpis=ch[1])
         else:
             for stem, p in PERSONY.items():
-                if stem in low and plate_n.get(stem, 0) < 2:
+                if stem in low and plate_n.get(stem, 0) < 2 and stem[:5] in f.lower().replace("витк", "уитк"):
                     plate_n[stem] = plate_n.get(stem, 0) + 1; sc.update(overlay="plashka", imya=p["imya"], rol=p["rol"]); break
             if not sc["overlay"] and re.search(r"подпиш|подписывайтесь|лайк|комментари", low): sc.update(overlay="cta", tekst=" ".join(text.split()[:12]))
             elif not sc["overlay"] and re.search(r"перевод|на обычном языке", low): sc["overlay"] = "shtamp"
