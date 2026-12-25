@@ -76,6 +76,8 @@ def main():
     run(["ffmpeg", "-y", "-i", telo, "-i", mp3, "-stream_loop", "-1", "-i", MUZ, "-i", os.path.join(ROOT, "media", "logo_ugol.png"), "-filter_complex", fc, "-map", "[v]", "-map", "[a]",
          "-t", "%.3f" % total, "-c:v", "libx264", "-preset", "veryfast", "-crf", "19", "-pix_fmt", "yuv420p", "-c:a", "aac", "-b:a", "192k",
          "-movflags", "+faststart", os.path.join(work, "itog.mp4")])
+    for k, sec in enumerate((20, 150, 400)):   # кадры из ГОТОВОГО файла — проверить субтитр и логотип глазами
+        run(["ffmpeg", "-y", "-ss", str(sec), "-i", os.path.join(work, "itog.mp4"), "-frames:v", "1", os.path.join(work, "kadr%d.jpg" % k)])
     # контактный лист из реальных кадров (середина каждой сцены)
     th = []
     for s in plan:

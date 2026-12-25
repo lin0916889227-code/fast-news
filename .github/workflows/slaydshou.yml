@@ -24,4 +24,5 @@ jobs:
           path: |
             work/itog.mp4
             work/list.jpg
+            work/kadr*.jpg
           retention-days: 7

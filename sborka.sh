@@ -30,6 +30,6 @@ SHAG="пакет"; cp "$OZV/$IMYA.mp3" "$PL/tekst.mp3"; cp "$OZV/$IMYA.srt" "$PL
 SHAG="выгрузка"; TAG="t$(date +%m%d-%H%M%S)"; gh release create "$TAG" -R $REPO --notes "$IMYA" "$PL"/paket.tar.* >/dev/null; rm -f "$PL"/paket.tar.*; t "пакет выгружен ($TAG)"
 SHAG="рендер"; gh workflow run slaydshou.yml -R $REPO -f tag="$TAG"; RUN=$(posledniy slaydshou.yml); echo "прогон https://github.com/$REPO/actions/runs/$RUN"; zhdat "$RUN"
 SHAG="скачивание"; TMP="$PL/_itog"; rm -rf "$TMP"; gh run download "$RUN" -R $REPO -n itog -D "$TMP"
-mv -f "$TMP/itog.mp4" "$PAPKA/$IMYA.mp4"; mv -f "$TMP/list.jpg" "$PAPKA/$IMYA-лист.jpg"; rm -rf "$PL"
+mv -f "$TMP/itog.mp4" "$PAPKA/$IMYA.mp4"; mv -f "$TMP/list.jpg" "$PAPKA/$IMYA-лист.jpg"; mkdir -p "$PAPKA/проверка"; mv -f "$TMP"/kadr*.jpg "$PAPKA/проверка/" 2>/dev/null || true; rm -rf "$PL"
 gh release delete "$TAG" -R $REPO -y --cleanup-tag >/dev/null 2>&1 || true
 t "ГОТОВО: $PAPKA/$IMYA.mp4"
